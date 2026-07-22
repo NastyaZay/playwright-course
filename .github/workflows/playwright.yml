@@ -1,0 +1,52 @@
+# Имя workflow — так он будет называться во вкладке Actions на GitHub.
+name: API Tests
+
+# Когда запускать: при каждом пуше в ветку api-tests-dz.
+on:
+  push:
+    branches:
+      - api-tests-dz
+
+jobs:
+  test:
+    # Тесты будут выполняться на чистой виртуальной машине с Linux.
+    runs-on: ubuntu-latest
+
+    # Указываем, что все команды выполняются внутри папки API,
+    # так как проект лежит в подпапке, а не в корне репозитория.
+    defaults:
+      run:
+        working-directory: API
+
+    steps:
+      # Шаг 1: скачиваем код репозитория на виртуальную машину.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Шаг 2: устанавливаем Node.js (среду для запуска тестов).
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Шаг 3: устанавливаем зависимости проекта из package.json.
+      - name: Install dependencies
+        run: npm install
+
+      # Шаг 4: устанавливаем браузеры Playwright вместе с системными библиотеками.
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      # Шаг 5: запускаем тесты (команда npm test из package.json).
+      - name: Run tests
+        run: npm test
+
+      # Шаг 6: сохраняем HTML-отчёт как артефакт, чтобы его можно было скачать
+      # со страницы запуска на GitHub. if() всегда — чтобы отчёт был даже при падении тестов.
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: API/playwright-report/
+          retention-days: 7
