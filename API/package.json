@@ -1,0 +1,20 @@
+{
+  "name": "api-challenges-framework",
+  "version": "1.0.0",
+  "description": "Автоматизированные API-тесты для https://apichallenges.eviltester.com/ (Playwright, паттерны Builder/Facade/Controller)",
+  "type": "module",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:get": "npx playwright test --grep @get",
+    "test:post": "npx playwright test --grep @post",
+    "test:put": "npx playwright test --grep @put",
+    "test:patch": "npx playwright test --grep @patch",
+    "test:delete": "npx playwright test --grep @delete",
+    "test:options": "npx playwright test --grep @options",
+    "ui": "npx playwright test --ui",
+    "report": "npx playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  }
+}
